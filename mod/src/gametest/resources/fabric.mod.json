@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "everything-in-its-place-gametest",
+	"version": "1.0.0",
+	"name": "Everything In Its Place: game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["phelms.eiip.gametest.server.ShulkerPullTest"],
+		"fabric-client-gametest": [
+			"phelms.eiip.gametest.SurvivalPickTest",
+			"phelms.eiip.gametest.CreativePickTest",
+			"phelms.eiip.gametest.HardLockTest",
+			"phelms.eiip.gametest.HardLockScreenTest",
+			"phelms.eiip.gametest.ServerRulesTest",
+			"phelms.eiip.gametest.ProfileTest",
+			"phelms.eiip.gametest.KeysTest",
+			"phelms.eiip.gametest.SettingsScreenTest",
+			"phelms.eiip.gametest.SettingsProfilesTest",
+			"phelms.eiip.gametest.SettingsDisplayTest",
+			"phelms.eiip.gametest.HudMarkersTest",
+			"phelms.eiip.gametest.ScreenMarkersTest",
+			"phelms.eiip.gametest.HandshakeTest",
+			"phelms.eiip.gametest.ShulkerPullClientTest",
+			"phelms.eiip.gametest.FilterPickTest"
+		]
+	},
+	"depends": {
+		"everything-in-its-place": "*",
+		"fabric-api": "*"
+	}
+}

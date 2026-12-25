@@ -1,0 +1,108 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = 'everything-in-its-place'
+}
+
+loom {
+	// Common code can't reference client classes (DESIGN.md section 14).
+	splitEnvironmentSourceSets()
+
+	// Separate folders, so a test server and client can run at the same time.
+	runs {
+		client {
+			runDir = 'run/client'
+		}
+		server {
+			runDir = 'run/server'
+		}
+	}
+
+	mods {
+		'everything-in-its-place' {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+fabricApi {
+	// src/gametest: a real client, driven by key presses, with a real server behind it (runClientGameTest),
+	// and tests of the server part on a server without a client (runGameTest).
+	configureTests {
+		createSourceSet = true
+		modId = 'everything-in-its-place-gametest'
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+repositories {
+	mavenCentral()
+	exclusiveContent {
+		forRepository {
+			maven { url = 'https://maven.terraformersmc.com/releases' }
+		}
+		filter {
+			includeGroup 'com.terraformersmc'
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Only its two API interfaces are used, so the mod runs without it. -PwithModMenu puts it in a test client.
+	clientCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+	gametestCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+	if (project.hasProperty('withModMenu')) {
+		gametestRuntimeOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+	}
+
+	testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+	def version = project.version
+	inputs.property 'version', version
+	filesMatching('fabric.mod.json') {
+		expand 'version': version
+	}
+}
+
+// -Pgallery records the pictures for the mod's page instead of testing: only Gallery runs, in the last test's place.
+processGametestResources {
+	def gallery = project.hasProperty('gallery')
+	inputs.property 'gallery', gallery
+	if (gallery) {
+		filesMatching('fabric.mod.json') {
+			filter { line -> line.contains('.FilterPickTest"') ? line.replace('FilterPickTest', 'Gallery')
+					: line ==~ /.*gametest\.\w+Test",/ ? '' : line }
+		}
+	}
+}
+
+tasks.withType(Jar).configureEach {
+	from('../LICENSE')
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+	useJUnitPlatform()
+}

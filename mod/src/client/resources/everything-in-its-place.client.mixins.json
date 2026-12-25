@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "phelms.eiip.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CreativeModeInventoryScreenMixin",
+		"MinecraftMixin",
+		"MultiPlayerGameModeAccessor",
+		"MultiPlayerGameModeMixin",
+		"SlotWidgetMixin",
+		"SlotWrapperAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

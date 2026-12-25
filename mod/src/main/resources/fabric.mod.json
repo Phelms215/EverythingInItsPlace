@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "everything-in-its-place",
+	"version": "${version}",
+	"name": "Everything In Its Place",
+	"description": "Lock hotbar slots, choose where pick block puts things, and pull blocks out of the shulker boxes you carry.",
+	"authors": ["phelms"],
+	"license": "MIT",
+	"icon": "assets/everything-in-its-place/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["phelms.eiip.EverythingInItsPlace"],
+		"client": ["phelms.eiip.client.EverythingInItsPlaceClient"],
+		"modmenu": ["phelms.eiip.client.ModMenuEntry"]
+	},
+	"mixins": [
+		{
+			"config": "everything-in-its-place.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
