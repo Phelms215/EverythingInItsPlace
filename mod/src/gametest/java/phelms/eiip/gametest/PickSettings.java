@@ -8,7 +8,6 @@ import phelms.eiip.config.ProfileStore;
 import phelms.eiip.rules.FilterEntry;
 import phelms.eiip.rules.FilterMatcher;
 import phelms.eiip.rules.Loadout;
-import phelms.eiip.rules.Loadout.ServerSafe;
 import phelms.eiip.rules.Role;
 
 /** Changes the active profile for one check, then puts it back. */
@@ -17,7 +16,7 @@ final class PickSettings {
 
 	static void withModOff(Runnable check) {
 		with(before -> new Loadout(false, before.roles(), before.filters(), before.pickOrder(),
-				before.fillEmptyFirst(), before.reuse(), before.creative(), before.shulkerPull(), before.serverSafe(),
+				before.fillEmptyFirst(), before.reuse(), before.creative(), before.shulkerPull(),
 				before.serverDecides()), check);
 	}
 
@@ -27,7 +26,7 @@ final class PickSettings {
 			List<Role> roles = new ArrayList<>(before.roles());
 			roles.set(slot, role);
 			return new Loadout(before.enabled(), roles, before.filters(), before.pickOrder(),
-					before.fillEmptyFirst(), before.reuse(), before.creative(), before.shulkerPull(), before.serverSafe(),
+					before.fillEmptyFirst(), before.reuse(), before.creative(), before.shulkerPull(),
 					before.serverDecides());
 		}, check);
 	}
@@ -36,9 +35,9 @@ final class PickSettings {
 		with(before -> before.withShulkerPull(false), check);
 	}
 
-	static void withServerRules(ServerSafe serverSafe, boolean serverDecides, Runnable check) {
+	static void withServerRules(boolean serverDecides, Runnable check) {
 		with(before -> new Loadout(before.enabled(), before.roles(), before.filters(), before.pickOrder(),
-				before.fillEmptyFirst(), before.reuse(), before.creative(), before.shulkerPull(), serverSafe,
+				before.fillEmptyFirst(), before.reuse(), before.creative(), before.shulkerPull(),
 				serverDecides), check);
 	}
 
@@ -48,7 +47,7 @@ final class PickSettings {
 			List<FilterMatcher> filters = new ArrayList<>(before.filters());
 			filters.set(slot, new FilterMatcher(List.of(FilterEntry.parse(entry).orElseThrow())));
 			return new Loadout(before.enabled(), before.roles(), filters, before.pickOrder(),
-					before.fillEmptyFirst(), before.reuse(), before.creative(), before.shulkerPull(), before.serverSafe(),
+					before.fillEmptyFirst(), before.reuse(), before.creative(), before.shulkerPull(),
 					before.serverDecides());
 		}, check));
 	}

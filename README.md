@@ -39,15 +39,6 @@ which is read when the server starts:
 | `requirePermission` | `false` | `true` allows it only with the permission `everything-in-its-place:pull`, or for operators if no permission mod decides |
 | `cooldownTicks` | `4` | how long a player waits between two pulls, in ticks |
 
-## Multiplayer servers
-
-When the picked block is in your main inventory, the mod moves it to your hotbar, as Pick Block does
-in the normal game. The difference is that you choose the slot. If a server undoes the move,
-*Server-safe picks* on the Behaviour tab can limit it, and you can give that server its own profile:
-
-- **standing still only**: no swap while you move;
-- **select only**: never a swap; the mod only selects blocks already in your hotbar.
-
 ## What it can't do
 
 - Stop the server from changing your items: dying, `/clear`, and plugins or mods that move items.

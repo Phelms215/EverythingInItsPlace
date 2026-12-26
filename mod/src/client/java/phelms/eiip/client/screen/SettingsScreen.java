@@ -111,9 +111,9 @@ public final class SettingsScreen extends Screen {
 		Loadout d = Loadout.DEFAULT;
 		switch (tab) {
 			case SLOTS -> profiles.edit(l -> new Loadout(l.enabled(), d.roles(), d.filters(), d.pickOrder(),
-					l.fillEmptyFirst(), l.reuse(), l.creative(), l.shulkerPull(), l.serverSafe(), l.serverDecides()));
+					l.fillEmptyFirst(), l.reuse(), l.creative(), l.shulkerPull(), l.serverDecides()));
 			case BEHAVIOUR -> profiles.edit(l -> new Loadout(l.enabled(), l.roles(), l.filters(), l.pickOrder(),
-					d.fillEmptyFirst(), d.reuse(), d.creative(), d.shulkerPull(), d.serverSafe(), d.serverDecides()));
+					d.fillEmptyFirst(), d.reuse(), d.creative(), d.shulkerPull(), d.serverDecides()));
 			case PROFILES -> profiles.change(store -> {
 				store.setAutoSwitch(true);
 				store.setNewServerRule(NewServerRule.DEFAULT_PROFILE);
@@ -181,8 +181,7 @@ public final class SettingsScreen extends Screen {
 		choice(1, "reuse", l.reuse(), Loadout.Reuse.values(), Loadout::withReuse);
 		choice(2, "creative", l.creative(), Loadout.CreativeMode.values(), Loadout::withCreative);
 		onOff(3, "shulker_pull", l.shulkerPull(), Loadout::withShulkerPull);
-		choice(4, "server_safe", l.serverSafe(), Loadout.ServerSafe.values(), Loadout::withServerSafe);
-		onOff(5, "server_decides", l.serverDecides(), Loadout::withServerDecides);
+		onOff(4, "server_decides", l.serverDecides(), Loadout::withServerDecides);
 	}
 
 	private void onOff(int row, String key, boolean now, BiFunction<Loadout, Boolean, Loadout> change) {

@@ -31,7 +31,7 @@ class ProfileStoreTest {
 	private static Loadout changed() {
 		Loadout d = Loadout.DEFAULT;
 		return new Loadout(false, d.roles(), d.filters(), d.pickOrder(), d.fillEmptyFirst(), d.reuse(), d.creative(),
-				d.shulkerPull(), d.serverSafe(), d.serverDecides());
+				d.shulkerPull(), d.serverDecides());
 	}
 
 	// Joining

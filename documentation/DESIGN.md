@@ -95,7 +95,6 @@ When Pick Block is pressed and the active profile has the mod on:
 2. **In the main inventory.** Take the lowest-index matching stack in slots 9-35. Target
    T = 4.2. If there is no T, go to step 4. Swap the stack with T: the item that was in T
    goes to where the picked stack was, so nothing needs a free slot. Select T.
-   *Server-safe picks* can limit or skip this step (section 12).
 3. **Not in the inventory.**
    - Creative (mod rules): T = 4.2 (if none, step 4). Put W into T. The item that was in T
      moves to the first empty main-inventory slot; with none, it is overwritten (vanilla
@@ -249,7 +248,7 @@ best-effort (section 5.1).
 ### 4.7 Profiles (new)
 
 - **Per profile** (one loadout): mod on/off, slot roles, filters, pick order, fill empty
-  first, reuse, creative behaviour, shulker pull, server-safe picks, let the server decide.
+  first, reuse, creative behaviour, shulker pull, let the server decide.
 - **Global**: display (markers and overlay), key bindings (in vanilla `options.txt`),
   the server → profile map, the default profile, the new-server rule and auto-switch.
 - **Server key**: built from the connection's `ServerData.ip`, lowercased, trimmed,
@@ -548,7 +547,6 @@ and nothing is lost. "GT" = Fabric GameTest on a real server (fabric-gametest-ap
 | Reuse a slot already holding the block | Whole hotbar / Pick slots only | Whole hotbar |
 | Creative behaviour | Mod rules / Vanilla | Mod rules |
 | Shulker pull (when the server allows) | on/off | on (one stack) |
-| Server-safe picks | off / standing still only / select only | off |
 | Let the server decide when nothing is found | on/off | off |
 
 **Global:**
@@ -582,7 +580,6 @@ Server config: `allowPull` (true), `requirePermission` (false), `cooldownTicks` 
   Select a block already in: Whole hotbar
   Creative mode: Mod rules
   Pull from shulker boxes: ON
-  Server-safe picks: Off
   Let the server decide: OFF
   Shulker pull: this server doesn't have it
   -- Profiles ----------------------------------------------------
@@ -660,7 +657,7 @@ Server config: `allowPull` (true), `requirePermission` (false), `cooldownTicks` 
         "roles": ["SOFT","SOFT","SOFT","PICK","PICK","PICK","PICK","FREE","FREE"],
         "filters": {}, "pickOrder": [4,5,6,7], "fillEmptyFirst": true,
         "reuse": "WHOLE_HOTBAR", "creative": "MOD_RULES", "shulkerPull": true,
-        "serverSafe": "OFF", "serverDecides": false },
+        "serverDecides": false },
       { "id": "p2", "name": "Mining", "enabled": true,
         "roles": ["SOFT","HARD","SOFT","PICK","PICK","PICK","FREE","FREE","FREE"],
         "filters": { "7": ["#minecraft:stairs"] }, "pickOrder": [4,5,6], "...": "..." } ] }
@@ -696,18 +693,15 @@ Server config: `allowPull` (true), `requirePermission` (false), `cooldownTicks` 
   own): clicks that go through `handleContainerInput` respect the hard lock; a sorter may
   then report that it could not finish. Two lock systems at once will confuse users. The
   README will advise using one.
-- **Servers that check inventory changes**: vanilla's Pick Block also moves an item from the
-  inventory to the hotbar with no screen open. Vanilla asks the server to do it, and the server
-  picks the slot. The mod sends an inventory swap instead, because that is how it chooses the
-  slot. If a server undoes the swap, the *Server-safe picks* setting limits it: "standing still
-  only" swaps only while the player isn't moving; "select only" never swaps and only selects a
-  block already in the hotbar. The setting is per profile, so a server can get its own.
+- **How the swap is sent**: vanilla's Pick Block also moves an item from the inventory to the
+  hotbar with no screen open, but the server picks the slot. The mod sends an inventory swap
+  instead, because that is how it chooses the slot.
 - **Custom-block plugins / server pick overrides**: the client works out the vanilla item
   (e.g. a note block), not the server's custom one. Pick then selects or moves the vanilla
   item, or does nothing. *Let the server decide* (per profile, off by default) handles the
   "does nothing" case by sending the vanilla packet after selecting T. Vanilla may then swap
   a locked slot's item into the main inventory (the item is moved, never deleted). It
-  sends only what vanilla sends, so it is safe under *Server-safe picks* in every mode.
+  sends only what vanilla sends.
 - **Tags**: filters use the tags the server sends, so a server that changes
   `#minecraft:stairs` in a datapack changes what the filter matches there.
 - **HUD mods** that move or restyle the hotbar: markers are drawn at vanilla positions and
@@ -817,7 +811,7 @@ All of them are done.
 | B6 | Hard lock in the world: `dropItem`, offhand `send` wrap | Real-client check 4 passes |
 | B7 | Hard lock in screens: `handleContainerInput` guard, creative screen | Real-client check 5 passes; creative coverage noted |
 | B8 | Filters live: filter targets in the executor, current tags at every pick (5.4) | Real-client checks 11-13 pass |
-| B9 | Server-safe picks modes + *Let the server decide* | Each server-safe mode behaves as in section 12; check 17 passes |
+| B9 | *Let the server decide* | Check 17 passes |
 | B10 | Profiles at run time: server key on join, new-server rule, remember on switch, pointer reset | Real-client check 14 passes |
 | B11 | Key bindings (soft, hard, next profile) + action-bar lines | Real-client check 15 passes; toggles save |
 | B12 | Settings screen and its *Open settings* key: Slots tab (roles, filter editor with suggestions, pick order) + Behaviour tab | Every per-profile setting can be changed and saved; the server status line is correct |

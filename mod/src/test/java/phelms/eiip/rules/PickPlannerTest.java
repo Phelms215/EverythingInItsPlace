@@ -7,13 +7,11 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import phelms.eiip.rules.Fixtures.Builder;
 import phelms.eiip.rules.Fixtures.Item;
 import phelms.eiip.rules.Loadout.CreativeMode;
 import phelms.eiip.rules.Loadout.Reuse;
-import phelms.eiip.rules.Loadout.ServerSafe;
 import phelms.eiip.rules.PickPlanner.GameMode;
 import phelms.eiip.rules.PickPlanner.Pull;
 import phelms.eiip.rules.PickPlanner.Request;
@@ -29,20 +27,20 @@ class PickPlannerTest {
 	private final List<ItemKey> inventory = fullHotbar();
 
 	private PickPlan survival(Builder loadout, ItemKey picked) {
-		return plan(loadout, new Request(GameMode.SURVIVAL_OR_ADVENTURE, inventory, HAND, picked, false, false, Pull.NO));
+		return plan(loadout, new Request(GameMode.SURVIVAL_OR_ADVENTURE, inventory, HAND, picked, false, Pull.NO));
 	}
 
 	private PickPlan survivalWithPull(Builder loadout, ItemKey picked) {
-		return plan(loadout, new Request(GameMode.SURVIVAL_OR_ADVENTURE, inventory, HAND, picked, false, false, Pull.YES));
+		return plan(loadout, new Request(GameMode.SURVIVAL_OR_ADVENTURE, inventory, HAND, picked, false, Pull.YES));
 	}
 
 	private PickPlan survivalWithoutServerPart(Builder loadout, ItemKey picked) {
-		return plan(loadout, new Request(GameMode.SURVIVAL_OR_ADVENTURE, inventory, HAND, picked, false, false,
+		return plan(loadout, new Request(GameMode.SURVIVAL_OR_ADVENTURE, inventory, HAND, picked, false,
 				Pull.SERVER_LACKS_MOD));
 	}
 
 	private PickPlan creative(Builder loadout, ItemKey picked, boolean copyData) {
-		return plan(loadout, new Request(GameMode.CREATIVE, inventory, HAND, picked, copyData, false, Pull.YES));
+		return plan(loadout, new Request(GameMode.CREATIVE, inventory, HAND, picked, copyData, Pull.YES));
 	}
 
 	private static PickPlan plan(Builder builder, Request request) {
@@ -62,7 +60,7 @@ class PickPlannerTest {
 
 	@Test
 	void vanillaHandlesSpectatorDisabledAndVanillaCreative() {
-		Request spectator = new Request(GameMode.SPECTATOR, inventory, HAND, STONE, false, false, Pull.NO);
+		Request spectator = new Request(GameMode.SPECTATOR, inventory, HAND, STONE, false, Pull.NO);
 		assertEquals(VANILLA, plan(new Builder(), spectator));
 		assertEquals(VANILLA, survival(new Builder().disabled(), STONE));
 		assertEquals(VANILLA, creative(new Builder().creative(CreativeMode.VANILLA), STONE, false));
@@ -179,18 +177,6 @@ class PickPlannerTest {
 		assertEquals(NOTHING, survival(new Builder().noPickSlots().serverDecides(), STONE));
 	}
 
-	@ParameterizedTest
-	@CsvSource({"OFF, false, true", "OFF, true, true", "STANDING_STILL, false, true",
-			"STANDING_STILL, true, false", "SELECT_ONLY, false, false", "SELECT_ONLY, true, false"})
-	void serverSafePicksLimitTheClick(ServerSafe safe, boolean moving, boolean swaps) {
-		inventory.set(12, STONE);
-		Request request = new Request(GameMode.SURVIVAL_OR_ADVENTURE, inventory, HAND, STONE, false, moving, Pull.YES);
-		assertEquals(swaps ? new PickPlan.SwapFromInventory(12, slot4()) : NOTHING,
-				plan(new Builder().safe(safe), request));
-		assertEquals(swaps ? new PickPlan.SwapFromInventory(12, slot4()) : new PickPlan.LetServerDecide(slot4()),
-				plan(new Builder().safe(safe).serverDecides(), request));
-	}
-
 	// Step 3: not in the inventory
 
 	@Test
@@ -234,7 +220,6 @@ class PickPlannerTest {
 		assertEquals(VANILLA, survivalWithoutServerPart(new Builder().disabled(), STONE));
 		inventory.set(20, STONE);
 		assertEquals(new PickPlan.SwapFromInventory(20, slot4()), survivalWithoutServerPart(new Builder(), STONE));
-		assertEquals(NOTHING, survivalWithoutServerPart(new Builder().safe(ServerSafe.SELECT_ONLY), STONE));
 		inventory.set(1, STONE);
 		assertEquals(select(2), survivalWithoutServerPart(new Builder(), STONE));
 	}
@@ -267,7 +252,7 @@ class PickPlannerTest {
 	@Test
 	void ctrlMeansNothingInSurvival() {
 		inventory.set(12, STONE);
-		Request request = new Request(GameMode.SURVIVAL_OR_ADVENTURE, inventory, HAND, STONE, true, false, Pull.NO);
+		Request request = new Request(GameMode.SURVIVAL_OR_ADVENTURE, inventory, HAND, STONE, true, Pull.NO);
 		assertEquals(new PickPlan.SwapFromInventory(12, slot4()), plan(new Builder(), request));
 	}
 

@@ -153,6 +153,6 @@ class TargetChooserTest {
 		assertEquals(List.of(6, 3, 4, 5), new Builder().order(1, 7, 4, 7, 9, 5).build().pickOrder());
 		assertEquals(List.of(3, 4, 5, 6), new Builder().order(99, -3).build().pickOrder());
 		assertThrows(IllegalArgumentException.class, () -> new Loadout(true, List.of(Role.PICK), List.of(), List.of(),
-				true, Loadout.Reuse.WHOLE_HOTBAR, Loadout.CreativeMode.MOD_RULES, true, Loadout.ServerSafe.OFF, false));
+				true, Loadout.Reuse.WHOLE_HOTBAR, Loadout.CreativeMode.MOD_RULES, true, false));
 	}
 }

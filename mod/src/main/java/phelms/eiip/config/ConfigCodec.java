@@ -30,7 +30,7 @@ final class ConfigCodec {
 
 	/** The keys of a profile that hold its loadout. Version 1 had them at the top level. */
 	private static final List<String> LOADOUT_KEYS = List.of("enabled", "roles", "filters", "pickOrder",
-			"fillEmptyFirst", "reuse", "creative", "shulkerPull", "serverSafe", "serverDecides");
+			"fillEmptyFirst", "reuse", "creative", "shulkerPull", "serverDecides");
 
 	private final Consumer<String> log;
 
@@ -103,7 +103,6 @@ final class ConfigCodec {
 		json.addProperty("reuse", loadout.reuse().name());
 		json.addProperty("creative", loadout.creative().name());
 		json.addProperty("shulkerPull", loadout.shulkerPull());
-		json.addProperty("serverSafe", loadout.serverSafe().name());
 		json.addProperty("serverDecides", loadout.serverDecides());
 		return json;
 	}
@@ -216,7 +215,6 @@ final class ConfigCodec {
 				constant(json, "reuse", d.reuse()),
 				constant(json, "creative", d.creative()),
 				bool(json, "shulkerPull", d.shulkerPull()),
-				constant(json, "serverSafe", d.serverSafe()),
 				bool(json, "serverDecides", d.serverDecides()));
 	}
 

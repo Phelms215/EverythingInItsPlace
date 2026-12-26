@@ -129,10 +129,6 @@ public final class SettingsScreenTest implements FabricClientGameTest {
 		SavedConfig.expect("click", "creative", "\"VANILLA\"");
 		screen.click("Pull from shulker boxes", 0);
 		SavedConfig.expect("click", "shulkerPull", "false");
-		screen.click("Server-safe picks", 0);
-		SavedConfig.expect("click", "serverSafe", "\"STANDING_STILL\"");
-		screen.click("Server-safe picks", 0);
-		SavedConfig.expect("second click", "serverSafe", "\"SELECT_ONLY\"");
 		screen.click("Let the server decide", 0);
 		SavedConfig.expect("click", "serverDecides", "true");
 		screen.click("Mod: ", 0);
@@ -147,7 +143,6 @@ public final class SettingsScreenTest implements FabricClientGameTest {
 		screen.click("Reset this tab", 0);
 		screen.click("Yes", 0);
 		SavedConfig.expect("behaviour reset", "serverDecides", "false");
-		SavedConfig.expect("behaviour reset", "serverSafe", "\"OFF\"");
 		SavedConfig.expect("the other tab is left alone", "pickOrder", "[5,6,8,7]");
 		screen.click("Slots", 0);
 		screen.click("Reset this tab", 0);

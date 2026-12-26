@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 import phelms.eiip.rules.Loadout.CreativeMode;
 import phelms.eiip.rules.Loadout.Reuse;
-import phelms.eiip.rules.Loadout.ServerSafe;
 
 /** Items as strings, and a loadout builder. Slots are written 1-9, as players see them. */
 final class Fixtures {
@@ -63,7 +62,6 @@ final class Fixtures {
 		Reuse reuse = Reuse.WHOLE_HOTBAR;
 		CreativeMode creative = CreativeMode.MOD_RULES;
 		boolean pull = true;
-		ServerSafe safe = ServerSafe.OFF;
 		boolean serverDecides;
 
 		Builder role(int slot, Role role) {
@@ -106,11 +104,6 @@ final class Fixtures {
 			return this;
 		}
 
-		Builder safe(ServerSafe value) {
-			safe = value;
-			return this;
-		}
-
 		Builder serverDecides() {
 			serverDecides = true;
 			return this;
@@ -122,7 +115,7 @@ final class Fixtures {
 		}
 
 		Loadout build() {
-			return new Loadout(enabled, roles, filters, order, emptyFirst, reuse, creative, pull, safe, serverDecides);
+			return new Loadout(enabled, roles, filters, order, emptyFirst, reuse, creative, pull, serverDecides);
 		}
 	}
 }

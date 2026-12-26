@@ -25,7 +25,6 @@ public final class PickPlanner {
 	 * @param selected the selected hotbar slot
 	 * @param picked the picked item without block data, or null when it can't be worked out
 	 * @param copyData Ctrl was held
-	 * @param moving the player is moving (for Server-safe picks)
 	 * @param pull whether the item can be pulled out of a carried shulker box
 	 */
 	public record Request(
@@ -34,7 +33,6 @@ public final class PickPlanner {
 			int selected,
 			ItemKey picked,
 			boolean copyData,
-			boolean moving,
 			Pull pull) {
 		public static final int INVENTORY_SIZE = 36;
 
@@ -76,7 +74,7 @@ public final class PickPlanner {
 
 		int stored = findFrom(request.inventory(), Loadout.HOTBAR_SIZE, picked);
 		if (stored >= 0) {
-			return target.isPresent() && mayClick(loadout, request)
+			return target.isPresent()
 					? new PickPlan.SwapFromInventory(stored, target.get())
 					: fallback(loadout, request, target);
 		}
@@ -134,14 +132,6 @@ public final class PickPlanner {
 			}
 		}
 		return other;
-	}
-
-	private static boolean mayClick(Loadout loadout, Request request) {
-		return switch (loadout.serverSafe()) {
-			case OFF -> true;
-			case STANDING_STILL -> !request.moving();
-			case SELECT_ONLY -> false;
-		};
 	}
 
 	private static int roomForDisplaced(Request request, Target target) {

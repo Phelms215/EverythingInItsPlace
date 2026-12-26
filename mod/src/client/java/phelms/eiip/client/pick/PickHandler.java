@@ -85,7 +85,7 @@ public final class PickHandler {
 		settleServerPick(player);
 		List<ItemKey> inventory = StackKey.of(player.getInventory().getNonEquipmentItems());
 		PickPlan plan = PickPlanner.plan(loadout.get(), new PickPlanner.Request(
-				mode, inventory, player.getInventory().getSelectedSlot(), StackKey.of(picked), copyData, isMoving(player), pull(player, picked)), pointer);
+				mode, inventory, player.getInventory().getSelectedSlot(), StackKey.of(picked), copyData, pull(player, picked)), pointer);
 		if (plan instanceof PickPlan.Vanilla) {
 			return false;
 		}
@@ -248,11 +248,5 @@ public final class PickHandler {
 	private void select(LocalPlayer player, int slot) {
 		player.getInventory().setSelectedSlot(slot);
 		((MultiPlayerGameModeAccessor) minecraft.gameMode).eiip$sendSelectedSlot();
-	}
-
-	private static boolean isMoving(LocalPlayer player) {
-		return player.input.getMoveVector().lengthSquared() > 0
-				|| player.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4
-				|| !player.onGround();
 	}
 }

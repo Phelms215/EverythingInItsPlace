@@ -25,7 +25,6 @@ import phelms.eiip.rules.FilterMatcher;
 import phelms.eiip.rules.Loadout;
 import phelms.eiip.rules.Loadout.CreativeMode;
 import phelms.eiip.rules.Loadout.Reuse;
-import phelms.eiip.rules.Loadout.ServerSafe;
 import phelms.eiip.rules.Role;
 
 class ConfigFileTest {
@@ -83,7 +82,7 @@ class ConfigFileTest {
 				  "profiles": [ { "id": "p1", "name": "Default", "enabled": true,
 				    "roles": ["SOFT","SOFT","SOFT","PICK","PICK","PICK","PICK","FREE","FREE"],
 				    "filters": {}, "pickOrder": [4,5,6,7], "fillEmptyFirst": true, "reuse": "WHOLE_HOTBAR",
-				    "creative": "MOD_RULES", "shulkerPull": true, "serverSafe": "OFF", "serverDecides": false } ] }
+				    "creative": "MOD_RULES", "shulkerPull": true, "serverDecides": false } ] }
 				"""), json(new ModConfig()));
 	}
 
@@ -100,7 +99,7 @@ class ConfigFileTest {
 		Loadout loadout = new Loadout(false,
 				List.of(Role.HARD, Role.PICK, Role.PICK, Role.SOFT, Role.FREE, Role.FREE, Role.PICK, Role.HARD, Role.FREE),
 				filters, List.of(6, 1, 2), false, Reuse.PICK_SLOTS_ONLY, CreativeMode.VANILLA, false,
-				ServerSafe.SELECT_ONLY, true);
+				true);
 		store.setLoadout(mining.id(), loadout);
 		store.setAutoSwitch(false);
 		store.setNewServerRule(NewServerRule.LAST_USED);
@@ -142,7 +141,7 @@ class ConfigFileTest {
 			"'profiles': [{'id': 'p1', 'name': 'Default', 'filters': {'0': ['stone']}}]",
 			"'profiles': [{'id': 'p1', 'name': 'Default', 'filters': {'5': ['Not an id', 4]}}]",
 			"'profiles': [{'id': 'p1', 'name': 'Default', 'pickOrder': ['x', null]}]",
-			"'profiles': [{'id': 'p1', 'name': 'Default', 'serverSafe': 3}]"})
+			"'profiles': [{'id': 'p1', 'name': 'Default', 'reuse': 3}]"})
 	void aBadValueBecomesItsDefaultWithALogLine(String setting) throws IOException {
 		assertDefaults(load("{" + setting.replace('\'', '"') + "}"));
 		assertFalse(log.isEmpty());

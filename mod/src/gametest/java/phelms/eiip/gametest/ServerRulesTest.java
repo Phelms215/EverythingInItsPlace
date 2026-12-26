@@ -6,9 +6,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.event.player.PlayerPickItemEvents;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import phelms.eiip.rules.Loadout.ServerSafe;
 
-/** The Server-safe picks modes, and the design's real-client check 17: Let the server decide. */
+/** Stone from the inventory, standing still and walking, and the design's real-client check 17: Let the server decide. */
 public final class ServerRulesTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -17,22 +16,22 @@ public final class ServerRulesTest implements FabricClientGameTest {
 				state.is(Blocks.GOLD_BLOCK) ? Items.DIAMOND.getDefaultInstance() : null);
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			PickWorld world = new PickWorld(context, singleplayer);
-			for (ServerSafe mode : ServerSafe.values()) {
-				PickSettings.withServerRules(mode, false, () -> stoneInTheInventory(context, world, mode));
-			}
-			PickSettings.withServerRules(ServerSafe.OFF, false, () -> theServerIsNotAsked(world));
-			for (ServerSafe mode : ServerSafe.values()) {
-				PickSettings.withServerRules(mode, true, () -> theServerDecides(world, mode));
-			}
-			PickSettings.withServerRules(ServerSafe.OFF, true, () -> missesKeepOneSlot(world));
+			PickSettings.withServerRules(false, () -> {
+				stoneInTheInventory(context, world);
+				theServerIsNotAsked(world);
+			});
+			PickSettings.withServerRules(true, () -> {
+				theServerDecides(world);
+				missesKeepOneSlot(world);
+			});
 		}
 	}
 
-	private static void stoneInTheInventory(ClientGameTestContext context, PickWorld world, ServerSafe mode) {
+	private static void stoneInTheInventory(ClientGameTestContext context, PickWorld world) {
 		world.reset("survival");
 		world.give(20, "stone 32");
 		world.pick(Blocks.STONE);
-		stoneMoved(world, mode + ", standing still", mode != ServerSafe.SELECT_ONLY);
+		stoneMoved(world, "standing still");
 
 		world.reset("survival");
 		world.give(20, "stone 32");
@@ -41,17 +40,17 @@ public final class ServerRulesTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		world.press();
 		context.getInput().releaseKey(options -> options.keyDown);
-		stoneMoved(world, mode + ", walking", mode == ServerSafe.OFF);
+		stoneMoved(world, "walking");
 
 		world.reset("survival");
 		world.give(5, "stone");
 		world.pick(Blocks.STONE);
-		world.expect(mode + ", in the hotbar", 6, "-", "-", "-", "-", "-", "stone", "-", "-", "-");
+		world.expect("in the hotbar", 6, "-", "-", "-", "-", "-", "stone", "-", "-", "-");
 	}
 
-	private static void stoneMoved(PickWorld world, String what, boolean moved) {
-		world.expect(what, moved ? 4 : 1, "-", "-", "-", moved ? "stone" : "-", "-", "-", "-", "-", "-");
-		world.expectSlot(what + ", the inventory", 20, moved ? "- 0" : "stone 32");
+	private static void stoneMoved(PickWorld world, String what) {
+		world.expect(what, 4, "-", "-", "-", "stone", "-", "-", "-", "-", "-");
+		world.expectSlot(what + ", the inventory", 20, "- 0");
 	}
 
 	private static void diamondsAndTools(PickWorld world) {
@@ -68,10 +67,10 @@ public final class ServerRulesTest implements FabricClientGameTest {
 	}
 
 	/** Slots 2 and 3 are empty too, and vanilla alone would have used 2. */
-	private static void theServerDecides(PickWorld world, ServerSafe mode) {
+	private static void theServerDecides(PickWorld world) {
 		diamondsAndTools(world);
 		world.pick(Blocks.GOLD_BLOCK);
-		world.expect("check 17, " + mode, 5, "iron_axe", "-", "-", "dirt", "diamond", "-", "-", "-", "-");
+		world.expect("check 17, on", 5, "iron_axe", "-", "-", "dirt", "diamond", "-", "-", "-", "-");
 	}
 
 	/** Blocks the player doesn't have: 4 stays selected. A diamond that arrives uses up the turn. */
