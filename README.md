@@ -39,12 +39,11 @@ which is read when the server starts:
 | `requirePermission` | `false` | `true` allows it only with the permission `everything-in-its-place:pull`, or for operators if no permission mod decides |
 | `cooldownTicks` | `4` | how long a player waits between two pulls, in ticks |
 
-## Servers with anti-cheat
+## Multiplayer servers
 
-When the picked block is in your main inventory, the mod swaps it into the hotbar with an inventory
-click, and no inventory is open at that moment. The normal game never does that. An anti-cheat
-plugin may undo it, and **some kick or ban for it**. No plugin has been tested. *Server-safe picks*
-on the Behaviour tab makes the mod careful, and you can give a strict server its own profile:
+When the picked block is in your main inventory, the mod moves it to your hotbar, as Pick Block does
+in the normal game. The difference is that you choose the slot. If a server undoes the move,
+*Server-safe picks* on the Behaviour tab can limit it, and you can give that server its own profile:
 
 - **standing still only**: no swap while you move;
 - **select only**: never a swap; the mod only selects blocks already in your hotbar.

@@ -488,7 +488,7 @@ advances on OK when T came from 4.2 (b)/(c).
 ## 7. What cannot be prevented
 
 - Server-side changes: death drops (unless keepInventory), `/clear`, `/item replace`,
-  plugins or mods that move or delete items, anti-cheat rollbacks, inventory resyncs.
+  plugins or mods that move or delete items, inventory resyncs.
 - Normal use: placing the last block, eating, throwing, tools breaking, Curse of Vanishing.
   Hard lock protects the stack's place in the slot. It does not protect the contents of a
   bundle or box sitting in that slot.
@@ -696,15 +696,12 @@ Server config: `allowPull` (true), `requirePermission` (false), `cooldownTicks` 
   own): clicks that go through `handleContainerInput` respect the hard lock; a sorter may
   then report that it could not finish. Two lock systems at once will confuse users. The
   README will advise using one.
-- **Anti-cheat plugins**: a pick in survival sends a container click with no inventory
-  screen open and changes the held slot right after. Vanilla 26.4 never does that for a
-  pick. Checks for clicks while moving, clicks with no open inventory, or packet order may
-  flag or roll it back, and some kick or ban for it. A rollback is a resync, not item loss.
-  Because the mod is meant for any server, this is a real risk to its users. The
-  *Server-safe picks* setting limits it: "standing still only" does the step 2 swap only
-  while the player isn't moving; "select only" never sends a click and only selects a
-  block already in the hotbar. Not tested against any specific plugin. The setting is per
-  profile, so a strict server can get its own profile with this setting on.
+- **Servers that check inventory changes**: vanilla's Pick Block also moves an item from the
+  inventory to the hotbar with no screen open. Vanilla asks the server to do it, and the server
+  picks the slot. The mod sends an inventory swap instead, because that is how it chooses the
+  slot. If a server undoes the swap, the *Server-safe picks* setting limits it: "standing still
+  only" swaps only while the player isn't moving; "select only" never swaps and only selects a
+  block already in the hotbar. The setting is per profile, so a server can get its own.
 - **Custom-block plugins / server pick overrides**: the client works out the vanilla item
   (e.g. a note block), not the server's custom one. Pick then selects or moves the vanilla
   item, or does nothing. *Let the server decide* (per profile, off by default) handles the
@@ -840,4 +837,3 @@ All of them are done.
 - Whether the client's `getPickResult()` / `getCloneItemStack` give the same item as the
   server for every entity and block. They do for vanilla code; plugins can differ.
 - Joining a real Realm. The `realms:` key comes from reading the code (4.7).
-- How specific anti-cheat plugins react. None tested.
