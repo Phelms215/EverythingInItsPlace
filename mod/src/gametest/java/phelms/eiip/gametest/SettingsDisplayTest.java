@@ -79,6 +79,7 @@ public final class SettingsDisplayTest implements FabricClientGameTest {
 		change("Frame", "frame", "true", true);
 		change("Underline", "underline", "false", true);
 		change("Tint", "tint", "true", true);
+		change("Show markers", "markers", "false", false);
 		change("On the hotbar", "hud", "false", false);
 		change("In inventories", "screens", "false", false);
 		screen.clickSliderStart("Tint: ");

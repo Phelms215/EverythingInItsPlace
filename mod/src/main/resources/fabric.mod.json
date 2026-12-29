@@ -14,6 +14,7 @@
 		"modmenu": ["phelms.eiip.client.ModMenuEntry"]
 	},
 	"mixins": [
+		"everything-in-its-place.mixins.json",
 		{
 			"config": "everything-in-its-place.client.mixins.json",
 			"environment": "client"

@@ -10,7 +10,7 @@ public record HelloPayload(int protocol, Access access, int cooldownTicks) imple
 	public static final int PROTOCOL = 1;
 
 	/** Sent by number: add new ones at the end. */
-	public enum Access { ALLOWED, DISABLED, NO_PERMISSION }
+	public enum Access { ALLOWED, DISABLED, NO_PERMISSION, PLAYER_OFF }
 
 	public static final Type<HelloPayload> TYPE = Ids.type("hello");
 	private static final StreamCodec<ByteBuf, Access> ACCESS = Ids.constant(Access.values(), Access.DISABLED);

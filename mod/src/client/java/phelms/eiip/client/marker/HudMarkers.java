@@ -28,7 +28,7 @@ public final class HudMarkers {
 	}
 
 	private static void draw(GuiGraphicsExtractor graphics, ModConfig config) {
-		if (!config.display().hud()) {
+		if (!config.display().markers() || !config.display().hud()) {
 			return;
 		}
 		// Where Hud.extractItemHotbar puts the items.

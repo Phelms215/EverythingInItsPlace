@@ -74,7 +74,7 @@ class ConfigFileTest {
 	void theDefaultsAreTheDesigns() {
 		assertEquals(JsonParser.parseString("""
 				{ "configVersion": 2,
-				  "display": { "hud": true, "screens": true, "icon": true, "frame": false, "underline": true,
+				  "display": { "markers": true, "hud": true, "screens": true, "icon": true, "frame": false, "underline": true,
 				    "tint": false, "markerOpacity": 100, "tintOpacity": 35,
 				    "colors": { "PICK": "#55FF55", "FILTER": "#55AAFF", "SOFT": "#FFAA00", "HARD": "#FF5555" } },
 				  "profileSettings": { "autoSwitch": true, "onNewServer": "DEFAULT_PROFILE",
@@ -89,7 +89,7 @@ class ConfigFileTest {
 	@Test
 	void everySettingSurvivesSavingAndLoading() {
 		ModConfig config = new ModConfig();
-		config.setDisplay(new Display(false, false, false, true, false, true, 40, 10,
+		config.setDisplay(new Display(false, false, false, false, true, false, true, 40, 10,
 				Map.of(Marker.PICK, 0x000001, Marker.FILTER, 0x00AB00, Marker.SOFT, 0xFFFFFF, Marker.HARD, 0)));
 		ProfileStore store = config.profiles();
 		Profile mining = store.create("Mining");

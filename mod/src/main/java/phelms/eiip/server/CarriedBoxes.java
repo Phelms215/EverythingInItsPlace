@@ -11,7 +11,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 
-/** Finds an item in the shulker boxes a player carries. Changes nothing. */
+/** Reads the shulker boxes a player carries. Changes nothing. */
 public final class CarriedBoxes {
 	/**
 	 * @param slot the inventory slot (0-35) of the box
@@ -42,8 +42,18 @@ public final class CarriedBoxes {
 		return Optional.empty();
 	}
 
+	/** A copy of what is in this box, or empty when it isn't one that can be opened and written back whole. */
+	static Optional<NonNullList<ItemStack>> openable(ItemStack box) {
+		if (!isOpenBox(box)) {
+			return Optional.empty();
+		}
+		NonNullList<ItemStack> contents = contents(box);
+		return contents.size() == ShulkerBoxBlockEntity.CONTAINER_SIZE && isComplete(contents, box)
+				? Optional.of(contents) : Optional.empty();
+	}
+
 	/** Changing one box of a stack would change them all, and unrolled loot isn't there yet. */
-	private static boolean isOpenBox(ItemStack stack) {
+	static boolean isOpenBox(ItemStack stack) {
 		return stack.getCount() == 1
 				&& stack.getItem() instanceof BlockItem item && item.getBlock() instanceof ShulkerBoxBlock
 				&& stack.has(DataComponents.CONTAINER)

@@ -162,6 +162,8 @@ public final class HudMarkersTest implements FabricClientGameTest {
 
 		config.setDisplay(Display.DEFAULT.withHud(false));
 		underlines("markers off", false);
+		config.setDisplay(Display.DEFAULT.withMarkers(false));
+		underlines("all markers off", false);
 		config.setDisplay(Display.DEFAULT);
 
 		var profiles = config.profiles();

@@ -16,7 +16,7 @@ public final class ScreenMarkers {
 	public static void draw(GuiGraphicsExtractor graphics, Slot slot, int x, int y) {
 		ModConfig config = EverythingInItsPlaceClient.config();
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (!config.display().screens() || player == null || player.isSpectator()) {
+		if (!config.display().markers() || !config.display().screens() || player == null || player.isSpectator()) {
 			return;
 		}
 		int hotbar = HardLock.hotbarIndex(slot, player.getInventory());

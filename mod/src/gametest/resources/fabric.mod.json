@@ -5,7 +5,7 @@
 	"name": "Everything In Its Place: game tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": ["phelms.eiip.gametest.server.ShulkerPullTest"],
+		"fabric-gametest": ["phelms.eiip.gametest.server.ShulkerPullTest", "phelms.eiip.gametest.server.WithoutTheModTest"],
 		"fabric-client-gametest": [
 			"phelms.eiip.gametest.SurvivalPickTest",
 			"phelms.eiip.gametest.CreativePickTest",

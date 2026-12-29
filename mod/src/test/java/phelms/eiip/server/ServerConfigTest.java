@@ -23,9 +23,9 @@ class ServerConfigTest {
 
 	/** An owner who meant to forbid something must not get the defaults for a typing mistake. */
 	@Test
-	void aBrokenFileSwitchesPullOff() throws IOException {
+	void aBrokenFileSwitchesPullAndOpenOff() throws IOException {
 		Path file = folder.resolve("server.json");
-		for (String text : List.of("{\"allowPull\": fals", "{\"requirePermission\": \"yes\"}", "{\"cooldownTicks\": -1}", "")) {
+		for (String text : List.of("{\"allowPull\": fals", "{\"allowOpen\": \"no\"}", "{\"requirePermission\": \"yes\"}", "{\"cooldownTicks\": -1}", "")) {
 			Files.writeString(file, text);
 			List<String> warnings = new ArrayList<>();
 			assertEquals(ServerConfig.OFF, ServerConfig.load(file, warnings::add), text);

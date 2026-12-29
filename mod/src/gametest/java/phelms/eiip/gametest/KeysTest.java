@@ -28,7 +28,7 @@ public final class KeysTest implements FabricClientGameTest {
 		String first = profiles.active().id();
 		Loadout before = profiles.active().loadout();
 		String second = profiles.create("Mining").id();
-		List<String> names = List.of("on_off", "soft_lock", "hard_lock", "next_profile");
+		List<String> names = List.of("on_off", "soft_lock", "hard_lock", "next_profile", "markers");
 		for (int i = 0; i < names.size(); i++) {
 			if (!KeyMapping.get(KEY + names.get(i)).isUnbound()) {
 				throw new AssertionError(names.get(i) + " is bound by default");
@@ -40,6 +40,10 @@ public final class KeysTest implements FabricClientGameTest {
 				PickWorld picks = new PickWorld(context, world);
 				locks(picks);
 				onOff(picks);
+				press("markers", "Markers: hidden");
+				SavedConfig.expectDisplay("hidden", "markers", "false");
+				press("markers", "Markers: shown");
+				SavedConfig.expectDisplay("shown", "markers", "true");
 				press("next_profile", "Profile: Mining");
 			}
 			try (TestSingleplayerContext world = context.worldBuilder().create()) {

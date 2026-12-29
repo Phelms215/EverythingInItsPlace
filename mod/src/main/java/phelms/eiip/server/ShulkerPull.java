@@ -42,7 +42,13 @@ public final class ShulkerPull {
 		return config.cooldownTicks();
 	}
 
+	/** Whether this player may pull, their own choice included. */
 	public Access access(ServerPlayer player) {
+		Access access = serverAccess(player);
+		return access == Access.ALLOWED && PlayerChoices.pullOff(player) ? Access.PLAYER_OFF : access;
+	}
+
+	Access serverAccess(ServerPlayer player) {
 		if (!config.allowPull()) {
 			return Access.DISABLED;
 		}
@@ -52,12 +58,37 @@ public final class ShulkerPull {
 				: Access.ALLOWED;
 	}
 
+	/** A pull asked for by a client with the mod. */
 	public Status pull(ServerPlayer player, PullPayload request) {
-		Access access = access(player);
-		if (access != Access.ALLOWED) {
-			return access == Access.DISABLED ? Status.DISABLED : Status.NO_PERMISSION;
-		}
 		int target = request.targetSlot();
+		Status refusal = refusal(player, target);
+		return refusal != null ? refusal
+				: pull(player, request.target().map(pos -> picked(player, pos), id -> picked(player, id)), target);
+	}
+
+	/** A pick by a client without the mod, into the slot vanilla would use. */
+	Status pullForVanilla(ServerPlayer player, ItemStack picked) {
+		Inventory inventory = player.getInventory();
+		if (inventory.findSlotMatchingItem(picked) != Inventory.NOT_FOUND_INDEX) {
+			return Status.IN_INVENTORY; // Vanilla's to handle, so it doesn't count as a pull.
+		}
+		int target = inventory.getSuitableHotbarSlot();
+		Status refusal = refusal(player, target);
+		return refusal != null ? refusal : pull(player, picked, target);
+	}
+
+	/** Why this player can't pull now, or null. If they can, the wait for the next pull starts. */
+	private Status refusal(ServerPlayer player, int target) {
+		switch (access(player)) {
+			case DISABLED:
+				return Status.DISABLED;
+			case NO_PERMISSION:
+				return Status.NO_PERMISSION;
+			case PLAYER_OFF:
+				return Status.PLAYER_OFF;
+			case ALLOWED:
+				break;
+		}
 		GameType mode = player.gameMode();
 		if (!Inventory.isHotbarSlot(target) || player.isDeadOrDying()
 				|| mode != GameType.SURVIVAL && mode != GameType.ADVENTURE) {
@@ -72,7 +103,10 @@ public final class ShulkerPull {
 			return Status.RATE_LIMITED;
 		}
 		lastPull.put(player, now);
-		ItemStack wanted = request.target().map(pos -> picked(player, pos), id -> picked(player, id));
+		return null;
+	}
+
+	private static Status pull(ServerPlayer player, ItemStack wanted, int target) {
 		if (wanted == null || wanted.isEmpty() || !wanted.isItemEnabled(player.level().enabledFeatures())
 				|| !wanted.getItem().canFitInsideContainerItems()) {
 			return Status.BAD_REQUEST;

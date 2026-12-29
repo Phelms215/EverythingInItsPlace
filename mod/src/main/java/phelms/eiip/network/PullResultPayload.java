@@ -9,7 +9,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record PullResultPayload(int requestId, Status status) implements CustomPacketPayload {
 	/** Sent by number: add new ones at the end. */
 	public enum Status {
-		OK, NOT_FOUND, IN_INVENTORY, NO_ROOM, SCREEN_OPEN, RATE_LIMITED, NO_PERMISSION, DISABLED, BAD_REQUEST
+		OK, NOT_FOUND, IN_INVENTORY, NO_ROOM, SCREEN_OPEN, RATE_LIMITED, NO_PERMISSION, DISABLED, BAD_REQUEST,
+		PLAYER_OFF
 	}
 
 	public static final Type<PullResultPayload> TYPE = Ids.type("pull_result");

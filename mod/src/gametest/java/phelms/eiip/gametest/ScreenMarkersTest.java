@@ -108,6 +108,8 @@ public final class ScreenMarkersTest implements FabricClientGameTest {
 	private void hidden(Loadout loadout) {
 		config.setDisplay(Display.DEFAULT.withScreens(false));
 		markers("markers off", false);
+		config.setDisplay(Display.DEFAULT.withMarkers(false));
+		markers("all markers off", false);
 		config.setDisplay(Display.DEFAULT.withHud(false));
 		markers("only the hotbar's markers off", true);
 		config.setDisplay(Display.DEFAULT);

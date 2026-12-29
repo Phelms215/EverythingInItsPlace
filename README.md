@@ -14,14 +14,18 @@ A Fabric mod for Minecraft 26.4 and 26.4.1 that keeps your hotbar in order when 
   go to that slot.
 - **Keep several profiles**, and have the right one switched on when you join a server.
 - **Pull from shulker boxes.** If the picked block is only in a shulker box you carry, one stack of it
-  comes out. This part needs the mod on the server too.
+  comes out. This needs the mod on the server.
+- **Open a shulker box in your inventory** with a right-click, like a chest. This needs the mod on
+  the server too, and its owner has to turn it on.
 
-You see each slot's role as a small marker on the hotbar and in inventory screens.
+You see each slot's role as a small marker on the hotbar and in inventory screens. One switch on the
+Display tab, or a key, hides them all. The locks and everything else keep working.
 
 ## Installing
 
 You need Fabric Loader 0.20 or newer, Fabric API and Java 25. Put the jar in the `mods` folder.
-Everything except the shulker boxes works on any server, with nothing installed there.
+Everything except the shulker boxes works on any server, with nothing installed there. The shulker
+boxes need the mod on the server, and work for players who don't have it.
 
 Set your slots in the settings screen. Open it with a key you choose under Controls (the mod's keys
 have none at first) or from Mod Menu. At first, slots 1-3 are soft locked, 4-7 are Pick slots
@@ -29,14 +33,27 @@ and 8-9 are free. Another key turns the whole mod off and on, for when you want 
 
 ### On a server
 
-The same jar on a Fabric server lets players pull from the shulker boxes they carry. Players without
-the mod can still join. The server's settings are in `config/everything-in-its-place-server.json`,
-which is read when the server starts:
+The same jar on a Fabric server adds the two shulker box features for **every player, with or without
+the mod**. Pick Block pulls from a carried box, and, if you allow it, a right-click opens one. For a
+player without the mod, the pulled stack goes to the slot the normal game would use. With the mod, the
+player's own locks and Pick slots decide.
+
+Each player can turn either one off for themselves. The choice is kept.
+
+| Command | |
+|---|---|
+| `/eiip pull off` or `on` | Pick Block pulling from shulker boxes |
+| `/eiip open off` or `on` | right-click opening shulker boxes |
+| `/eiip` | shows both |
+
+The server's settings are in `config/everything-in-its-place-server.json`, which is read when the
+server starts:
 
 | Key | Default | |
 |---|---|---|
-| `allowPull` | `true` | `false` switches it off for everyone |
-| `requirePermission` | `false` | `true` allows it only with the permission `everything-in-its-place:pull`, or for operators if no permission mod decides |
+| `allowPull` | `true` | `false` switches pulling off for everyone |
+| `allowOpen` | `false` | `true` lets players open a shulker box in their inventory with a right-click |
+| `requirePermission` | `false` | `true` allows pulling only with the permission `everything-in-its-place:pull`, or for operators if no permission mod decides |
 | `cooldownTicks` | `4` | how long a player waits between two pulls, in ticks |
 
 ## What it can't do
@@ -50,6 +67,7 @@ which is read when the server starts:
 - Trigger server plugins that react to Pick Block, except through *Let the server decide*.
 - Lock anything on another computer. Locks, filters and profiles are kept on yours.
 - Keep the old item in creative when your inventory is full. It is overwritten, as in the normal game.
+- Open a shulker box in a hard-locked slot, if you have the mod yourself: the lock stops the click.
 
 ## Other mods
 

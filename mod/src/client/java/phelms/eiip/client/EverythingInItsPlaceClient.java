@@ -43,7 +43,7 @@ public final class EverythingInItsPlaceClient implements ClientModInitializer {
 		save = () -> file.save(config);
 		picks = new PickHandler(() -> config.profiles().active().loadout());
 		profiles = new ProfileSwitcher(config.profiles(), save, picks::resetPointer);
-		Keys.register(profiles);
+		Keys.register(profiles, config, save);
 		ServerSupport.register();
 		HudMarkers.register(config);
 		ClientPlayConnectionEvents.JOIN.register((listener, sender, client) -> profiles.join(listener));

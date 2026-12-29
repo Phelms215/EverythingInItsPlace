@@ -8,11 +8,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 
-/** What the server's owner decides about shulker pull (DESIGN.md 9). */
-public record ServerConfig(boolean allowPull, boolean requirePermission, int cooldownTicks) {
-	public static final ServerConfig DEFAULT = new ServerConfig(true, false, 4);
+/** What the server's owner decides (DESIGN.md 9). */
+public record ServerConfig(boolean allowPull, boolean allowOpen, boolean requirePermission, int cooldownTicks) {
+	public static final ServerConfig DEFAULT = new ServerConfig(true, false, false, 4);
 	/** For a file that can't be read: it may have been written to forbid something. */
-	static final ServerConfig OFF = new ServerConfig(false, true, 4);
+	static final ServerConfig OFF = new ServerConfig(false, false, true, 4);
 	private static final int MAX_COOLDOWN = 1200;
 
 	public ServerConfig {
@@ -31,7 +31,7 @@ public record ServerConfig(boolean allowPull, boolean requirePermission, int coo
 			}
 			return parse(Files.readString(file));
 		} catch (IOException | RuntimeException e) {
-			warn.accept("Shulker pull is off: " + file + " can't be used: " + e.getMessage());
+			warn.accept("Shulker pull and open are off: " + file + " can't be used: " + e.getMessage());
 			return OFF;
 		}
 	}
@@ -40,6 +40,7 @@ public record ServerConfig(boolean allowPull, boolean requirePermission, int coo
 		JsonObject json = JsonParser.parseString(text).getAsJsonObject();
 		return new ServerConfig(
 				flag(json, "allowPull", DEFAULT.allowPull),
+				flag(json, "allowOpen", DEFAULT.allowOpen),
 				flag(json, "requirePermission", DEFAULT.requirePermission),
 				json.has("cooldownTicks") ? json.get("cooldownTicks").getAsInt() : DEFAULT.cooldownTicks);
 	}
@@ -58,6 +59,7 @@ public record ServerConfig(boolean allowPull, boolean requirePermission, int coo
 	String toJson() {
 		JsonObject json = new JsonObject();
 		json.addProperty("allowPull", allowPull);
+		json.addProperty("allowOpen", allowOpen);
 		json.addProperty("requirePermission", requirePermission);
 		json.addProperty("cooldownTicks", cooldownTicks);
 		return new GsonBuilder().setPrettyPrinting().create().toJson(json) + "\n";

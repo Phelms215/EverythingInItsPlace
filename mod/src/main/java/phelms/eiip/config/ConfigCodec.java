@@ -62,6 +62,7 @@ final class ConfigCodec {
 
 	private static JsonObject writeDisplay(Display display) {
 		JsonObject json = new JsonObject();
+		json.addProperty("markers", display.markers());
 		json.addProperty("hud", display.hud());
 		json.addProperty("screens", display.screens());
 		json.addProperty("icon", display.icon());
@@ -163,6 +164,7 @@ final class ConfigCodec {
 			colors.put(marker, color(saved, marker.name(), d.colors().get(marker)));
 		}
 		return new Display(
+				bool(json, "markers", d.markers()),
 				bool(json, "hud", d.hud()),
 				bool(json, "screens", d.screens()),
 				bool(json, "icon", d.icon()),

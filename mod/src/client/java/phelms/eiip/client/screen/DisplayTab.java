@@ -67,8 +67,9 @@ final class DisplayTab {
 		top = newTop;
 		swatches.clear();
 		Display now = config.display();
-		add.accept(onOff("hud", now.hud(), 0, 0, 154, Display::withHud));
-		add.accept(onOff("screens", now.screens(), 156, 0, 154, Display::withScreens));
+		add.accept(onOff("markers", now.markers(), 0, 0, THIRD, Display::withMarkers));
+		add.accept(onOff("hud", now.hud(), 104, 0, THIRD, Display::withHud));
+		add.accept(onOff("screens", now.screens(), 208, 0, THIRD, Display::withScreens));
 		add.accept(onOff("icon", now.icon(), 0, 22, THIRD, Display::withIcon));
 		add.accept(onOff("frame", now.frame(), 104, 22, THIRD, Display::withFrame));
 		add.accept(onOff("underline", now.underline(), 208, 22, THIRD, Display::withUnderline));

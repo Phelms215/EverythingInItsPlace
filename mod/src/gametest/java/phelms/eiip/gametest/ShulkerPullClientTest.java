@@ -8,12 +8,15 @@ import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import phelms.eiip.client.ServerSupport;
 import phelms.eiip.rules.Role;
+import phelms.eiip.server.ServerConfig;
+import phelms.eiip.server.ServerPart;
 
-/** The design's real-client checks 7 and 10: Pick Block takes a stack out of a carried shulker box. */
+/** The design's real-client checks 7 and 10: Pick Block takes a stack out of a carried shulker box. And one that is opened. */
 public final class ShulkerPullClientTest implements FabricClientGameTest {
 	private static final int BOX = 20;
 
@@ -51,7 +54,33 @@ public final class ShulkerPullClientTest implements FabricClientGameTest {
 			world.expect("not in the box", 1, "-", "-", "-", "-", "-", "-", "-", "-", "-");
 
 			withoutTheMod(context, world);
+			opening(context, singleplayer, world);
 			manyPicks(world);
+		}
+	}
+
+	/** What the player sees of a box that the server opens: the client first picks it up by itself. */
+	private static void opening(ClientGameTestContext context, TestSingleplayerContext singleplayer, PickWorld world) {
+		Screens screens = new Screens(context);
+		world.reset("survival");
+		world.give(BOX, box("stone", 40));
+		world.give(3, "dirt 7");
+		singleplayer.getServer().runOnServer(server -> ServerPart.use(new ServerConfig(true, true, false, 4)));
+		try {
+			screens.open(options -> options.keyInventory);
+			screens.rightClick(Screens.showing("shulker_box 1"));
+			context.waitFor(client -> client.gui.screen() instanceof ShulkerBoxScreen);
+			context.takeScreenshot("open-box");
+			screens.expectCursor("the box opened", "- 0");
+			screens.shiftClick(Screens.showing("dirt 7"));
+			expect(world.everything("dirt put into the open box").get(BOX), "shulker_box 1 + stone 40 + dirt 7");
+			screens.click(Screens.showing("shulker_box 1"));
+			screens.expectCursor("a click on the open box", "- 0");
+			screens.shiftClick(Screens.showing("stone 40"));
+			screens.close();
+			expect(world.everything("stone taken out, and closed").get(BOX), "shulker_box 1 + dirt 7");
+		} finally {
+			singleplayer.getServer().runOnServer(server -> ServerPart.use(ServerConfig.DEFAULT));
 		}
 	}
 

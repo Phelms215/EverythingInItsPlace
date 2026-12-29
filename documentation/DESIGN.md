@@ -1,4 +1,4 @@
-# `Everything In Its Place` — hotbar locks, pick slots and shulker pull (design)
+# `Everything In Its Place` — hotbar locks, pick slots and carried shulker boxes (design)
 
 Status: built. This is the spec the code follows, and comments in the code point to its sections.
 Target: Minecraft 26.4 / 26.4.1, Fabric Loader 0.20.x, Fabric API 0.169.x.
@@ -6,8 +6,9 @@ The mod id is `everything-in-its-place`.
 
 ## 1. Purpose
 
-A standalone mod. Parts 1-5 are client-only and work on any server. Part 6 is an optional
-server-side add-on; with no server part the client still does 1-5 in full.
+A standalone mod. Parts 1-5 are client-only and work on any server. Parts 6 and 7 are an optional
+server-side add-on; with no server part the client still does 1-5 in full. A player without the
+mod gets 6 and 7 from the server alone.
 
 1. **Lock hotbar slots.** With an axe, a pickaxe and a shovel in slots 1-3, middle-clicking a
    block while mining replaces the pickaxe in vanilla. With the mod, the block goes to slot 4,
@@ -19,6 +20,8 @@ server-side add-on; with no server part the client still does 1-5 in full.
 5. **Soft lock**, for the middle click only, and **hard lock**, which also prevents dropping (Q)
    or moving the item by accident.
 6. **Pull from shulker boxes**: a block that is only in a carried box comes out by itself.
+7. **Open a carried shulker box** with a right-click on it in the inventory, like a chest. Off
+   until the server's owner turns it on.
 
 "Middle mouse" below means the vanilla **Pick Block** key mapping (`Options.keyPickItem`).
 If the player rebinds Pick Block, the mod follows the binding.
@@ -229,6 +232,8 @@ best-effort (section 5.1).
 
 ### 4.6 Shulker pull (feature 6, optional server part)
 
+This is the pull for a player with the mod. For one without it, see 6.2.
+
 - Applies only in survival/adventure, only when W is nowhere in slots 0-35, only when the
   server announces support, and only when the profile's *Shulker pull* is on (default on).
 - The server searches the player's carried shulker boxes (hotbar then main inventory,
@@ -291,6 +296,8 @@ best-effort (section 5.1).
   - The HUD hotbar (on by default).
   - The player's hotbar row in every inventory or container screen (on by default). This
     covers the inventory, chests and furnaces; the creative screen is best-effort.
+  - *Show markers* hides all of them at once, and so does its key. It changes only how things
+    look: locks, picks, filters and pulls work exactly as before.
   - Hidden with F1, in spectator, and while the profile has the mod switched off. Nothing is
     ever sent to the server.
 - **Styles**, each on/off:
@@ -400,11 +407,12 @@ locked). Also block `PICKUP_ALL` when a hard-locked slot holds an item matching 
     would draw over those. The widget knows its place, so nothing needs `leftPos` or `topPos`.
 - **Keys**: `KeyMappingHelper.registerKeyMapping` (fabric-key-mapping-api-v1) under a mod
   category (`KeyMapping.Category.register(Identifier)`). The keys are *Turn the mod
-  on or off*, *Toggle soft lock on selected slot*, *Toggle hard lock on selected slot*, *Next profile* and *Open
-  settings*, all unbound by default. The first one comes first in Controls.
+  on or off*, *Toggle soft lock on selected slot*, *Toggle hard lock on selected slot*, *Next profile*,
+  *Show or hide the markers* and *Open settings*, all unbound by default. The first one comes first in Controls.
   - *Turn the mod on or off* is the *Mod* switch of the settings screen: it changes the active
     profile and is saved. Off is the normal game, with no locks and no markers. It shows
     "Everything In Its Place: off" or "on".
+  - *Show or hide the markers* is the *Show markers* switch of the Display tab.
   - A toggle or a profile switch shows one action-bar line, e.g. "Slot 2: hard lock".
   - The same toggle again makes the slot Free. The other toggle replaces the lock.
   - Toggling a lock on a Pick slot removes it from the pick order. Unlocking makes it Free.
@@ -420,12 +428,13 @@ All registered in the common entrypoint with `PayloadTypeRegistry.serverboundPla
 
 | Id | Dir | Fields |
 |---|---|---|
-| `everything-in-its-place:hello` | S→C | protocol (int, =1), access (ALLOWED, DISABLED, NO_PERMISSION), cooldownTicks (int) |
+| `everything-in-its-place:hello` | S→C | protocol (int, =1), access (ALLOWED, DISABLED, NO_PERMISSION, PLAYER_OFF), cooldownTicks (int) |
 | `everything-in-its-place:pull` | C→S | requestId (int), kind (block/entity), pos or entityId, targetSlot (0-8) |
-| `everything-in-its-place:pull_result` | S→C | requestId, status (OK, NOT_FOUND, IN_INVENTORY, NO_ROOM, SCREEN_OPEN, RATE_LIMITED, NO_PERMISSION, DISABLED, BAD_REQUEST) |
+| `everything-in-its-place:pull_result` | S→C | requestId, status (OK, NOT_FOUND, IN_INVENTORY, NO_ROOM, SCREEN_OPEN, RATE_LIMITED, NO_PERMISSION, DISABLED, BAD_REQUEST, PLAYER_OFF) |
 
 - Server: on `ServerPlayConnectionEvents.JOIN`, send `hello` only if
-  `ServerPlayNetworking.canSend(player, HELLO)`, so clients without the mod never see it.
+  `ServerPlayNetworking.canSend(player, HELLO)`, so clients without the mod never see it. It is sent again when the player turns the pull off or
+  on (6.5).
 - Client: treat pull as available only after a `hello` with access ALLOWED
   **and** `ClientPlayNetworking.canSend(PULL)`, and only when the protocol is 1. Never
   send `pull` otherwise, so a server without the server part never gets an unknown payload.
@@ -441,7 +450,7 @@ Fabric's `ServerPlayNetworkAddon` runs the handler on the server thread (it chec
 `isSameThread`, else `MinecraftServer.execute`). The whole operation is therefore one
 step with nothing in between. Steps:
 
-1. Refuse if: pull disabled in the server config; no permission; spectator, creative or
+1. Refuse if: pull disabled in the server config; no permission; turned off by the player (6.5); spectator, creative or
    `isDeadOrDying()`; `containerMenu != inventoryMenu`; `inventoryMenu.getCarried()` not
    empty; targetSlot not 0-8; the player's previous pull was fewer than `cooldownTicks` ago.
 2. Work out the item the way vanilla does. Block: `isWithinBlockInteractionRange(pos, 1.0)`,
@@ -470,7 +479,16 @@ Client side: one request in flight at a time. The next one waits for the result 
 picks send nothing. No local prediction; the inventory sync shows the result. The pointer
 advances on OK when T came from 4.2 (b)/(c).
 
+**A client without the mod** sends vanilla's Pick Block packet, and the server pulls for it. The
+hook is at the start of `ServerGamePacketListenerImpl.tryPickItem`, where vanilla has checked the
+reach and worked out W. Steps 1 and 3-5 are the same. The target slot is the one vanilla would
+use, `Inventory.getSuitableHotbarSlot()`. When nothing is pulled, vanilla goes on as if the hook
+weren't there. A client that has the mod (it can receive `hello`) is left out: it asks with `pull`,
+so its locks and pick slots decide, and it sends vanilla's packet only for the normal game.
+
 ### 6.3 Opt-in and permission
+
+This is about the pull. For opening boxes, see 6.4 and `allowOpen`.
 
 - Server: installing the jar enables it; `allowPull` in the server config can turn it off.
   With `requirePermission: true`, the node `everything-in-its-place:pull` is checked through Fabric API's
@@ -478,11 +496,45 @@ advances on OK when T came from 4.2 (b)/(c).
   `player.checkPermission(id, default)` works). When no permission mod answers, operators
   have it (level 2, game masters) and nobody else.
 - The config is `config/everything-in-its-place-server.json`, read when the game starts. A file
-  that can't be read switches pull off, with a warning in the log, and is left as it is.
+  that can't be read switches pull and open off, with a warning in the log, and is left as it is.
 - Player: the profile's *Shulker pull* setting. The Behaviour tab shows the server's state:
-  supported, disabled by the server, no permission, another version, or not installed.
+  supported, disabled by the server, no permission, turned off by the player, another version, or not installed.
 - The server part adds no registries, game rules, required channels or mod-protocol
   entries. Players without the mod can still join a server that has it.
+
+### 6.4 Opening a carried box (feature 7)
+
+With `allowOpen`, a right-click on a shulker box in the player's own inventory opens it in
+vanilla's shulker box screen. The client needs nothing: a right-click is vanilla's click packet.
+
+- The hook is in `ServerGamePacketListenerImpl.handleContainerClick`, after vanilla's own checks of
+  the click. It opens when the click is a plain right-click with an empty cursor, on a slot of the
+  player's inventory (hotbar and off hand included) in the inventory screen, in survival or
+  adventure. Any other click is vanilla's. With the mod on the client, a hard lock stops the
+  click, so a box in a hard-locked slot doesn't open.
+- Only boxes that can be written back whole: one box in the slot, no lock, no loot still to be
+  rolled, at most 27 slots, and every stack readable. Otherwise the click is vanilla's.
+- Before the click the client has already shown the box on its cursor, so the server resends the
+  inventory first.
+- **The box item is the only place the contents are kept.** Every change is written into its
+  `CONTAINER` component at once. Saving, dying, leaving and a server stop need nothing more.
+- **The open box can't be moved.** Its slot takes no click, and a number key or F that names it
+  does nothing. If something else moves, removes or changes it (a command, another mod), the menu is no
+  longer valid: vanilla refuses further clicks and closes it on the next tick, and nothing more is
+  written.
+- What vanilla refuses in a shulker box is refused: the menu is vanilla's `ShulkerBoxMenu`.
+- **Dying or leaving** closes the box first, while the player still has an inventory, so the item
+  on the cursor goes back there. Vanilla closes a menu only after the drops or the save.
+- Nobody else notices: no sound, no game event (sculk) and no angry piglins, unlike a placed box.
+
+### 6.5 Each player's own switches
+
+`/eiip pull on|off` and `/eiip open on|off` turn either one off for the player who types it, and
+`/eiip` shows both. Every player may use them, with or without the mod. Both start on, wherever
+the server allows them. They can't turn on what the server doesn't allow. An off is saved with
+the player (a Fabric data attachment), so it stays after leaving, dying and restarts. The answer goes
+to that player only, never to other operators, and is in English, because a client without the mod
+has no translations.
 
 ## 7. What cannot be prevented
 
@@ -505,7 +557,7 @@ advances on OK when T came from 4.2 (b)/(c).
   into the main inventory (4.1 step 4).
 - In creative, a displaced item is overwritten when the inventory is full (same as vanilla).
 
-## 8. Anti-dupe cases for the shulker pull 
+## 8. Anti-dupe cases for carried shulker boxes
 
 Invariant for every case: for each item type, the total count across the inventory,
 every box's contents and dropped entities is the same before and after. Nothing is created
@@ -532,6 +584,14 @@ and nothing is lost. "GT" = Fabric GameTest on a real server (fabric-gametest-ap
 | A17 | Forged targetSlot (-1, 9, 40), garbage kind | BAD_REQUEST | GT |
 | A18 | Pull disabled, no permission, no handshake | DISABLED / NO_PERMISSION; no change | GT |
 | A19 | Client sends pull while a vanilla container click is in flight | Server applies both in order; full resync on state-id mismatch; invariant holds | real client (check 10) |
+| A20 | Items moved in and out of an open box, by click and shift-click | In the box item after every click; the same after closing and opening again | GT |
+| A21 | Every kind of click on the open box, and number keys and F naming it, in the main inventory, hotbar and off hand | The box stays, the menu stays open | GT |
+| A22 | A shulker box shift-clicked into the open box | Refused | GT |
+| A23 | The open box taken away by something else | Nothing comes out or goes in; closed a tick later | GT |
+| A24 | Dying with a box open and an item on the cursor | Everything drops, once | GT |
+| A25 | Leaving with a box open and an item on the cursor | Everything is there after joining again | GT |
+| A26 | `allowOpen` off, turned off by the player, left-click, item on the cursor, lock, unrolled loot | Vanilla's click | GT |
+| A27 | Pick Block without the mod: allowed, turned off by either, already in the inventory, not carried | One stack in vanilla's slot, or vanilla's pick | GT |
 
 ## 9. Settings and defaults
 
@@ -556,13 +616,15 @@ and nothing is lost. "GT" = Fabric GameTest on a real server (fabric-gametest-ap
 | Switch profile on join | on/off | on |
 | On a new server | Default profile / Last used profile | Default profile |
 | Default profile | any profile | the first one, "Default" |
+| Show markers (all of them) | on/off | on |
 | Markers on HUD hotbar / in screens | on/off each | on / on |
 | Marker styles: icon, frame, underline, tint | on/off each | on, off, on, off |
 | Colours: Pick, Filter, Soft, Hard | hex colour | `#55FF55`, `#55AAFF`, `#FFAA00`, `#FF5555` |
 | Marker opacity / tint opacity | 10-100 % | 100 % / 35 % |
-| Keys: mod on/off, soft lock, hard lock, next profile, open settings | any key (vanilla Controls) | unbound |
+| Keys: mod on/off, soft lock, hard lock, next profile, show or hide the markers, open settings | any key (vanilla Controls) | unbound |
 
-Server config: `allowPull` (true), `requirePermission` (false), `cooldownTicks` (4).
+Server config: `allowPull` (true), `allowOpen` (false), `requirePermission` (false), `cooldownTicks` (4).
+`requirePermission` and `cooldownTicks` are about the pull only.
 
 ## 10. Settings screen layout
 
@@ -590,7 +652,7 @@ Server config: `allowPull` (true), `requirePermission` (false), `cooldownTicks` 
     Singleplayer                      [ Building ] [Forget]
     play.example.net                  [ Mining   ] [Forget]
   -- Display -----------------------------------------------------
-  [ On the hotbar: ON ]              [ In inventories: ON ]
+  [ Show markers: ON ] [ On the hotbar: ON ] [ In inventories: ON ]
   [ Icon: ON ]     [ Frame: OFF ]    [ Underline: ON ]
   [ Tint: OFF ]    [ Tint: 35% ]     [ Markers: 100% ]
   Pick            Filter          Soft lock       Hard lock
@@ -645,7 +707,7 @@ Server config: `allowPull` (true), `requirePermission` (false), `cooldownTicks` 
   - Sharing a single profile (export/import) was not asked for and is not included.
   ```json
   { "configVersion": 2,
-    "display": { "hud": true, "screens": true, "icon": true, "frame": false,
+    "display": { "markers": true, "hud": true, "screens": true, "icon": true, "frame": false,
                  "underline": true, "tint": false, "markerOpacity": 100, "tintOpacity": 35,
                  "colors": { "PICK": "#55FF55", "FILTER": "#55AAFF",
                              "SOFT": "#FFAA00", "HARD": "#FF5555" } },
@@ -682,7 +744,7 @@ Server config: `allowPull` (true), `requirePermission` (false), `cooldownTicks` 
   shows a line at its top, "This config is from a newer version of the mod; changes made now
   won't be saved", so nobody spends time setting up profiles that vanish at quit.
 - Key bindings live in vanilla `options.txt`, as for every key mapping.
-- Server: `config/everything-in-its-place-server.json` with the three server keys.
+- Server: `config/everything-in-its-place-server.json` with the four server keys.
 
 ## 12. Compatibility
 
@@ -739,7 +801,8 @@ so tests use strings.
 - `BoxPullPlanner`: rows A4-A6, A11-A13, A17, plus the count invariant.
 
 **GameTests (fabric-gametest-api-v1, real server, no client).** Every GT row in section 8,
-driving the payload handler directly with a test player.
+with a test player: the pull's payload handler is called directly, and a player without the mod sends
+vanilla's packets.
 
 **Real-client checks (both 26.4 and 26.4.1 clients).** Most are automated in `src/gametest` with
 fabric-client-gametest-api-v1 (`runClientGameTest`); the rest are done by hand. Run against a Fabric server
@@ -773,7 +836,7 @@ permission denied. For 17, add a test-only server mod that overrides pick result
 15. *Next profile* key: switches, shows the name once, and the server keeps the new profile
     after a rejoin. Delete a mapped profile → that server falls back to the rule.
 16. Markers: each style, colour and opacity, on the HUD and in the inventory, a chest and
-    the creative screen. Check GUI scales 1-4 and a window resize, and F1 hides them.
+    the creative screen. Check GUI scales 1-4 and a window resize, and F1 hides them. *Show markers* and its key hide them all.
 17. *Let the server decide*: with a pick override active, a pick with nothing found lands
     in T when T is empty. With it off, nothing happens.
 
@@ -784,8 +847,9 @@ and server, `src/client` client only), so common code cannot reference client cl
 - `main` entrypoint: payload registration, server receiver, join hello, server config.
 - `client` entrypoint: key bindings, config and profiles, screen, HUD/screen markers,
   `hello` / `pull_result` receivers.
-- Mixins: one client-only config (`"environment": "client"`). The server needs none; it
-  uses only Fabric API.
+- Mixins: a client-only config (`"environment": "client"`), and a common one for what a client
+  without the mod sends: `ServerGamePacketListenerImpl` (clicks and picks, 6.2 and 6.4) and
+  `ServerPlayer` (closing a box before dying or leaving).
 - Depends on: `minecraft` `~26.4` (26.4 and 26.4.1), `fabricloader >=0.20.0`, `fabric-api`
   (build against 0.169.5+26.4.1, test on 0.169.x for 26.4). Java version and Loom plugin as
   generated by the Fabric template for 26.4.1.
@@ -824,6 +888,8 @@ All of them are done.
 | B19 | Client pull path (one in flight, timeout, result handling, filter targets) | Real-client checks 7, 8, 10 pass |
 | B20 | README: features, limits (section 7), compatibility (section 12) | Text contains no server names or links |
 | B21 | Final pass on both 26.4 and 26.4.1 | Full manual list passes on both |
+| B22 | Opening a carried box (6.4), pull without the mod (6.2), each player's switches (6.5) | Rows A20-A27 pass |
+| B23 | *Show markers* and its key | Real-client check 16 passes |
 
 ## 16. Not confirmed
 

@@ -10,6 +10,7 @@ import phelms.eiip.rules.Role;
 
 /** How slot markers look. Global, not per profile (DESIGN.md 4.8). Colours are 0xRRGGBB. */
 public record Display(
+		boolean markers,
 		boolean hud,
 		boolean screens,
 		boolean icon,
@@ -25,7 +26,7 @@ public record Display(
 	/** The kinds of slot that get a colour. A Free slot has none. */
 	public enum Marker { PICK, FILTER, SOFT, HARD }
 
-	public static final Display DEFAULT = new Display(true, true, true, false, true, false, 100, 35,
+	public static final Display DEFAULT = new Display(true, true, true, true, false, true, false, 100, 35,
 			Map.of(Marker.PICK, 0x55FF55, Marker.FILTER, 0x55AAFF, Marker.SOFT, 0xFFAA00, Marker.HARD, 0xFF5555));
 
 	public Display {
@@ -59,41 +60,46 @@ public record Display(
 		return String.format(Locale.ROOT, "#%06X", rgb);
 	}
 
+	/** All markers off or on, whatever the other settings say. They change only how things look. */
+	public Display withMarkers(boolean value) {
+		return new Display(value, hud, screens, icon, frame, underline, tint, markerOpacity, tintOpacity, colors);
+	}
+
 	public Display withHud(boolean value) {
-		return new Display(value, screens, icon, frame, underline, tint, markerOpacity, tintOpacity, colors);
+		return new Display(markers, value, screens, icon, frame, underline, tint, markerOpacity, tintOpacity, colors);
 	}
 
 	public Display withScreens(boolean value) {
-		return new Display(hud, value, icon, frame, underline, tint, markerOpacity, tintOpacity, colors);
+		return new Display(markers, hud, value, icon, frame, underline, tint, markerOpacity, tintOpacity, colors);
 	}
 
 	public Display withIcon(boolean value) {
-		return new Display(hud, screens, value, frame, underline, tint, markerOpacity, tintOpacity, colors);
+		return new Display(markers, hud, screens, value, frame, underline, tint, markerOpacity, tintOpacity, colors);
 	}
 
 	public Display withFrame(boolean value) {
-		return new Display(hud, screens, icon, value, underline, tint, markerOpacity, tintOpacity, colors);
+		return new Display(markers, hud, screens, icon, value, underline, tint, markerOpacity, tintOpacity, colors);
 	}
 
 	public Display withUnderline(boolean value) {
-		return new Display(hud, screens, icon, frame, value, tint, markerOpacity, tintOpacity, colors);
+		return new Display(markers, hud, screens, icon, frame, value, tint, markerOpacity, tintOpacity, colors);
 	}
 
 	public Display withTint(boolean value) {
-		return new Display(hud, screens, icon, frame, underline, value, markerOpacity, tintOpacity, colors);
+		return new Display(markers, hud, screens, icon, frame, underline, value, markerOpacity, tintOpacity, colors);
 	}
 
 	public Display withMarkerOpacity(int value) {
-		return new Display(hud, screens, icon, frame, underline, tint, value, tintOpacity, colors);
+		return new Display(markers, hud, screens, icon, frame, underline, tint, value, tintOpacity, colors);
 	}
 
 	public Display withTintOpacity(int value) {
-		return new Display(hud, screens, icon, frame, underline, tint, markerOpacity, value, colors);
+		return new Display(markers, hud, screens, icon, frame, underline, tint, markerOpacity, value, colors);
 	}
 
 	public Display withColor(Marker marker, int rgb) {
 		Map<Marker, Integer> changed = new EnumMap<>(colors);
 		changed.put(marker, rgb);
-		return new Display(hud, screens, icon, frame, underline, tint, markerOpacity, tintOpacity, changed);
+		return new Display(markers, hud, screens, icon, frame, underline, tint, markerOpacity, tintOpacity, changed);
 	}
 }

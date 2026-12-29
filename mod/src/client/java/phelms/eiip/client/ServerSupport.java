@@ -11,7 +11,7 @@ import phelms.eiip.network.PullResultPayload;
 
 /** What the server the player is on said about shulker pull (DESIGN.md 6.1). */
 public final class ServerSupport {
-	public enum State { NOT_CONNECTED, NOT_INSTALLED, OTHER_VERSION, ALLOWED, DISABLED, NO_PERMISSION }
+	public enum State { NOT_CONNECTED, NOT_INSTALLED, OTHER_VERSION, ALLOWED, DISABLED, NO_PERMISSION, PLAYER_OFF }
 
 	/** The connection the hello came from. One from a server the player has left doesn't count. */
 	private static WeakReference<ClientPacketListener> greeted = new WeakReference<>(null);
@@ -28,13 +28,14 @@ public final class ServerSupport {
 			switch (result.status()) {
 				case DISABLED -> refused(Access.DISABLED);
 				case NO_PERMISSION -> refused(Access.NO_PERMISSION);
+				case PLAYER_OFF -> refused(Access.PLAYER_OFF);
 				default -> { }
 			}
 			EverythingInItsPlaceClient.picks().pullAnswered(result);
 		});
 	}
 
-	/** The permission was taken away since the hello. */
+	/** The pull was switched off, or its permission taken away, since the hello. */
 	private static void refused(Access access) {
 		if (hello != null) {
 			hello = new HelloPayload(hello.protocol(), access, hello.cooldownTicks());
@@ -61,6 +62,7 @@ public final class ServerSupport {
 			case ALLOWED -> State.ALLOWED;
 			case DISABLED -> State.DISABLED;
 			case NO_PERMISSION -> State.NO_PERMISSION;
+			case PLAYER_OFF -> State.PLAYER_OFF;
 		};
 	}
 }
