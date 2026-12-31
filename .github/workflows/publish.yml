@@ -27,7 +27,7 @@ permissions:
 
 env:
   MODRINTH_PROJECT: Ftfs89Dp # https://modrinth.com/mod/everything-in-its-place
-  CURSEFORGE_PROJECT: "" # https://www.curseforge.com/minecraft/mc-mods/everything-in-its-place
+  CURSEFORGE_PROJECT: "1921134" # https://www.curseforge.com/minecraft/mc-mods/everything-in-its-place
   GAME_VERSIONS: 26.4,26.4.1 # Minecraft versions the jar is for; change it with fabric.mod.json
 
 jobs:
