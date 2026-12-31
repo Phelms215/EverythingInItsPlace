@@ -1,0 +1,45 @@
+# Uploads the jar attached to a GitHub release to Modrinth and then CurseForge, when the release is
+# published. The release notes become the changelog. Attach everything-in-its-place-<version>.jar before
+# publishing: gh release create does. Run it by hand to check a release, or to send it to one site only.
+# Needs the repository secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN.
+name: Publish to Modrinth and CurseForge
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.2.0"
+        required: true
+      mode:
+        description: "check changes nothing"
+        type: choice
+        options: [check, upload]
+        default: check
+      where:
+        type: choice
+        options: [both, modrinth, curseforge]
+        default: both
+
+permissions:
+  contents: read
+
+env:
+  MODRINTH_PROJECT: Ftfs89Dp # https://modrinth.com/mod/everything-in-its-place
+  CURSEFORGE_PROJECT: "" # https://www.curseforge.com/minecraft/mc-mods/everything-in-its-place
+  GAME_VERSIONS: 26.4,26.4.1 # Minecraft versions the jar is for; change it with fabric.mod.json
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          MODE: ${{ inputs.mode || 'upload' }}
+          WHERE: ${{ inputs.where || 'both' }}
+        run: python3 -I .github/scripts/publish.py "$MODE" "$TAG" "$WHERE"
